@@ -1,0 +1,55 @@
+
+name: Build JAR
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Inspect project
+        run: |
+          ls -la
+          ls -la VeyrionID
+
+      - name: Build project
+        working-directory: VeyrionID
+        run: |
+          if [ -f pom.xml ]; then
+            mvn clean package
+          elif [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew build
+          elif [ -f build.gradle ]; then
+            gradle build
+          elif [ -f build.gradle.kts ]; then
+            gradle build
+          else
+            echo "Build system tidak ditemukan di VeyrionID!"
+            exit 1
+          fi
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: VeyrionID-JAR
+          path: |
+            VeyrionID/target/*.jar
+            VeyrionID/build/libs/*.jar
+          if-no-files-found: error
